@@ -1,0 +1,125 @@
+<!--  DOM (Document Object Model)
+Why was JS made? (Whole point of JS)
+-> JS can add interactivity on HTML elements
+-> click submit and send values to server
+-> change button color on a click -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body class="whiteBG">
+    <button onclick="swapColor()" id="clickBtn">Click Me</button>
+    <style>
+        button {
+            padding: 10px;
+            background-color: blue;
+            color: white;
+            border-radius: 5px;
+        }
+        .darkBG {
+            background-color: black;
+            color: white;
+        }
+        .whiteBG {
+            background-color: white;
+            color: black;
+        }
+    </style>
+    <script>
+        // console.log(window.alert("This is an alert!"));
+        console.log(document.getElementById('clickBtn'));
+        // const buttonRef = document.getElementById('clickBtn');
+        // buttonRef.remove();
+
+        // here bug is its holding a reference to something that is removed. So we do,
+        
+        // let buttonRef = window.document.getElementById('clickBtn');
+        // buttonRef.remove(); // This makes us a good developer (Free up Space)
+
+        // 1. On-click function
+        function saveDataToDb () {
+            console.log("Data saved to DB");
+        }
+
+        function swapColor() {
+            const element = document.body;
+            element.classList.toggle("darkBG");
+            element.classList.toggle("whiteBG");
+        }
+
+        // by default onClick is undefined
+        // We can also add multiple event listeners to a single element (ALL will RUN)
+
+        // we can add event listeners to html as we did in swapColor() function or
+        // we can also make a reference and add event listeners to that reference (like buttonRef)
+
+        let buttonRef = window.document.getElementById('clickBtn');
+        buttonRef.style.backgroundColor = "#FF69B4";
+        buttonRef.addEventListener('click', function(){
+            console.log("Button click hua");
+        });
+        buttonRef.addEventListener('click', function(){
+            console.log("Save in DB");
+        });
+
+        /*
+        Internally JS maintains an array of listeners and whichever listener we pass, it pushes 
+        the function in array and when we click the button, it loops all the listener functions and
+        all our events registered will run. 
+        */
+       // How come both event listeners register why doesn't it overwrite?
+       // Internally we have,
+       const obj = {
+        listeners: [],
+        addEventListener (cb) {
+            this.listeners.push(cb);
+        },
+       };
+       // So we do,
+       // obj.addEventListener(function()){};
+       /* 
+       Basically browser does this,
+       browserMaiClick: function() {
+        for (const fn of this.listeners){
+            fn();
+        }
+       }
+        */
+       // PROBLEM: Overtime array of listeners will grow and memory usage will increase,
+       // also we are unnecessarily keeping it in memory as garbage collector never cleans it
+       // SOLUTION: never write event listener, Click or function like this,
+       buttonRef.addEventListener('click', function(){
+        console.log("Button click hua");
+       }); // [X] never pass function like this above
+
+       // Instead always pass a reference to a function like this,
+       const onClickHandler = function(){
+        console.log("Button click hua");
+       };
+       buttonRef.addEventListener('click', onClickHandler); // [✓] pass reference to a function
+
+       // Now if we want to remove the event listener, we can do,
+
+       const onClickHandler2 = function(){
+        console.log("Button click hua");
+        buttonRef.removeEventListener('click', onClickHandler); // This will remove the event listener
+       };
+       buttonRef.addEventListener('click', onClickHandler);
+       // This is clean code because it clears memory and avoids slow websites
+
+       // Problem here is Event is registered and immediately removed. So,
+       // To remove button on-click
+       function onClickHandling () {
+        buttonRef.remove();
+        buttonRef = null; // This will free up memory
+       }
+       // To optimize code we make buttonRef = NULL
+
+    </script>
+</body>
+</html>
+

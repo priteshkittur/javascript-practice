@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            background:
+                radial-gradient(circle at 50% 0%, #262626 0, #111 42%, #050505 100%);
+            color: #fff;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body > div {
+            width: min(520px, calc(100% - 32px));
+        }
+
+        body > div:first-of-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        #todoInput {
+            flex: 1;
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background: #0a0a0a;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        #todoInput:focus {
+            border-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+        }
+
+        #createButton {
+            height: 48px;
+            padding: 0 20px;
+            border: 1px solid #fff;
+            border-radius: 10px;
+            background: #fff;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        #createButton:hover {
+            background: #eaeaea;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.12);
+        }
+
+        #todoContainer {
+            margin: 0;
+            padding: 8px;
+            list-style: none;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: rgba(10, 10, 10, 0.9);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        #todoContainer li {
+            padding: 14px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.16s ease;
+        }
+
+        #todoContainer li + li {
+            border-top: 1px solid #1f1f1f;
+        }
+
+        #todoContainer li:hover {
+            background: #181818;
+            transform: translateX(3px);
+        }
+
+    </style>
+</head>
+<body>
+    <div>
+        <input id = "todoInput" type="text" placeholder="Enter Your Task Here">
+        <button id = "createButton" >Create</button>
+    </div>
+    <div>
+        <ul id = "todoContainer">
+            <li> Do JS </li>
+            <li> Record a Video for closures </li>
+            <li> check if she has replied or not </li>
+        </ul>
+    </div>
+    <script>
+        const todoInputRef = document.getElementById('todoInput');
+        const todoContainerRef = document.getElementById('todoContainer');
+        const createButtonRef = document.getElementById('createButton'); // We directly use event listener because in  TODO we dont remove listener
+        createButtonRef.addEventListener('click', function(){
+            const value = todoInputRef.value;
+            const li = document.createElement('li'); // <li></li>
+            li.innerText = value; // <li>value</li>
+            todoContainerRef.appendChild(li); // <ul><li>value</li></ul>
+            todoInputRef.value = ''; // Clear the input field after adding the task
+            li.addEventListener('click', function() {
+                li.remove(); // Remove the task when clicked
+            });
+        });
+        
+        // To fetch data from server and add into todo list we can do,
+        //Step 1: get data,
+        (async () => {
+            fetch('https://prod-main-api-704464-00tre1p1erm.compute.instacloud-edge.com/api/v1', {
+                method: 'GET',
+            })
+            .then((response) => response.json()) // JSON => object
+            .then((data) => {
+                for (const obj of data.data.data){
+                    const li = document.createElement('li');
+                        li.innerText = obj.content;
+                        todoContainerRef.appendChild(li);
+                }
+            });
+        })();
+
+        // Concepts used: Garbage collection, this keyword, closures, promises, tiffin, fetch, hoisting
+    </script>
+</body>
+</html>
+
